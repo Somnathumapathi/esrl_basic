@@ -30,16 +30,24 @@ def read_and_chunk_pdf(path: str) -> list:
         chunks.extend(splitter.split_text(t))
     return chunks
 
-def get_embedding(texts: str) -> list:
+def get_embedding(texts) -> list:
     # res = client.embeddings.create(
     #     input=texts,
     #     model=EMBEDDING_MODEL,
     #     dimensions=EMBEDDING_DIM
     # )
     # return [r.embedding for r in res.data]
-    res = genai.embed_content(
-        model=EMBEDDING_MODEL,
-        content=texts,
-        task_type="retrieval_document"
-    )
-    return res['embedding']
+    
+    if isinstance(texts, str):
+        texts = [texts]
+    
+    embeddings = []
+    for text in texts:
+        res = genai.embed_content(
+            model=EMBEDDING_MODEL,
+            content=text,
+            task_type="retrieval_document"
+        )
+        embeddings.append(res['embedding'])
+    
+    return embeddings
