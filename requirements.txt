@@ -8,3 +8,4 @@ uvicorn
 streamlit
 openai
 inngest-cli
+google-generativeai

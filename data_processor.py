@@ -2,13 +2,22 @@ from openai import OpenAI
 from dotenv import load_dotenv
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.readers.file import PDFReader
+import google.generativeai as genai
+import os
 
 load_dotenv()
 
-client = OpenAI()
+genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 
-EMBEDDING_MODEL = "text-embedding-3-large"
-EMBEDDING_DIM = 3072
+EMBEDDING_MODEL = "text-embedding-004"
+EMBEDDING_DIM = 768
+
+# client = OpenAI()
+
+# EMBEDDING_MODEL = "text-embedding-3-large"
+# EMBEDDING_DIM = 3072
+
+
 
 splitter = SentenceSplitter(chunk_size=1000, chunk_overlap=200)
 
@@ -22,9 +31,15 @@ def read_and_chunk_pdf(path: str) -> list:
     return chunks
 
 def get_embedding(texts: str) -> list:
-    res = client.embeddings.create(
-        input=texts,
+    # res = client.embeddings.create(
+    #     input=texts,
+    #     model=EMBEDDING_MODEL,
+    #     dimensions=EMBEDDING_DIM
+    # )
+    # return [r.embedding for r in res.data]
+    res = genai.embed_content(
         model=EMBEDDING_MODEL,
-        dimensions=EMBEDDING_DIM
+        content=texts,
+        task_type="retrieval_document"
     )
-    return [r.embedding for r in res.data]
+    return res['embedding']
