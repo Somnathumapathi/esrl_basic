@@ -5,7 +5,9 @@ import os
 import inngest
 import inngest.fast_api
 from inngest.experimental import ai
-import logging 
+import logging
+from data_processor import read_and_chunk_pdf, get_embedding
+from vector_db import QDrantStorage
 
 load_dotenv()
 
@@ -23,7 +25,9 @@ inngest_client = inngest.Inngest(
 
 )
 async def ingest_pdf(ctx:inngest.Context):
-    return {"message": "PDF Ingested"}
+    def _load(ctx: inngest.Context):
+        pass
+    # def upsert()
 
 app = FastAPI()
 
