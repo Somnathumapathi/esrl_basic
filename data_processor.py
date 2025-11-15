@@ -51,3 +51,20 @@ def get_embedding(texts) -> list:
         embeddings.append(res['embedding'])
     
     return embeddings
+
+def extract_full_text(path: str) -> str:
+    """Read full PDF text without chunking (for video script generation)."""
+    reader = PDFReader()
+    docs = reader.load_data(file=path)
+    texts = [d.text for d in docs if getattr(d, 'text', None)]
+    return "\n\n".join(texts)
+
+class PDFProcessor:
+    def read_and_chunk(self, path):
+        return read_and_chunk_pdf(path)
+
+    def embed(self, text):
+        return get_embedding(text)
+
+    def extract_full_text(self, path):
+        return extract_full_text(path)
