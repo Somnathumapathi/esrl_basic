@@ -1,10 +1,13 @@
+import os
+from typing import Optional
+
 import requests
-import json
 
 class LLMModel:
-    def __init__(self, model="llama3.1:8b"):
-        self.model = model
-        self.url = "http://localhost:11434/api/generate"
+    def __init__(self, model: Optional[str] = None):
+        self.model = model or os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+        base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+        self.url = f"{base_url.rstrip('/')}/api/generate"
 
     def generate_script(self, pdf_text):
         prompt = f"""
@@ -29,7 +32,13 @@ class LLMModel:
             "stream": False
         }
 
-        response = requests.post(self.url, data=json.dumps(payload))
-        data = response.json()
+        response = requests.post(self.url, json=payload, timeout=60)
+        except ValueError as exc:
+            raise RuntimeError("Ollama generate response was not valid JSON") from exc
 
-        return data["response"]
+        text = data.get("response") or data.get("message") or data.get("data")
+        if not text:
+            raise RuntimeError(
+                f"Ollama generate response missing text payload: {data}"
+            )
+        return text

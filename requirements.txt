@@ -1,11 +1,13 @@
 fastapi
+google-generativeai
+gTTS
 inngest
 llama-index-core
 llama-index-readers-file
+Pillow
 python-dotenv
 qdrant-client
-uvicorn
+requests
 streamlit
+uvicorn
 openai
-inngest-cli
-google-generativeai

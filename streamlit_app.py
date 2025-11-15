@@ -8,8 +8,7 @@ import requests
 
 # video generation imports
 from data_processor import PDFProcessor
-from processors.video_script_generator import VideoScriptGenerator
-from models.llm_model import LLMModel
+from processors.video_script_generator import VideoScriptGeneratorrom models.llm_model import LLMModel
 from models.tts_model import TTSModel
 from video.video_generator import VideoGenerator
 

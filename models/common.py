@@ -6,7 +6,8 @@ class ReadChunkResult(BaseModel):
     source_id: str
 
 class UpsertResult(BaseModel):
-    success: bool
+    ingested: int
+    success: bool = True
 
 class SearchResult(BaseModel):
     contexts: List[str]

@@ -1,14 +1,20 @@
+import os
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 
 class QDrantStorage:
-    def __init__(self, url="http://localhost:6333", collection="docs", dim=768):
-        self.client = QdrantClient(url=url, timeout=25)
-        self.collection = collection
-        if not self.client.collection_exists(collection_name=collection):
+    def __init__(self, url=None, collection=None, dim=None):
+        resolved_url = url or os.getenv("QDRANT_URL", "http://localhost:6333")
+        resolved_collection = collection or os.getenv("QDRANT_COLLECTION", "docs")
+        resolved_dim = dim or int(os.getenv("QDRANT_VECTOR_DIM", 768))
+
+        self.client = QdrantClient(url=resolved_url, timeout=25)
+        self.collection = resolved_collection
+
+        if not self.client.collection_exists(collection_name=self.collection):
             self.client.create_collection(
-                collection_name=collection,
-                vectors_config=VectorParams(size=dim, distance=Distance.COSINE)
+                collection_name=self.collection,
+                vectors_config=VectorParams(size=resolved_dim, distance=Distance.COSINE)
             )
 
     def upsert(self, ids, vectors, payloads):

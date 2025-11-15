@@ -217,3 +217,38 @@ docker restart qdrantRagDb
 # View Inngest dashboard
 # Visit the URL provided by the Inngest CLI
 ```
+
+## Dockerized Setup
+
+All runtime dependencies (FastAPI backend, Streamlit UI, Qdrant, Inngest dev server, Ollama LLM, and FFmpeg) can be launched with Docker.
+
+1. Create the `.env` file described above so the containers can read your API keys.
+2. Build and start the stack:
+
+```bash
+docker compose up --build
+```
+
+This brings up the following services:
+
+- `api`: FastAPI + Inngest handlers on port `8000` (talks to Qdrant via the internal network)
+- `streamlit`: Streamlit UI on port `8501` (uses the shared `uploads`/`outputs` volumes and FFmpeg inside the image)
+- `inngest-dev`: Runs `npx inngest-cli dev` on port `8288` so Inngest events are coordinated
+- `qdrant`: Vector database with persistent data in the `qdrant_storage` named volume
+- `ollama`: LLM runtime exposed on port `11434` (video generation relies on this)
+
+The FastAPI and Streamlit containers export `INNGEST_API_BASE_URL=http://inngest-dev:8288/` (and the matching event URL) so that the SDK registers functions with the bundled Inngest Dev Server instead of trying to reach `127.0.0.1` inside each container.
+
+Uploads, generated videos, and vector storage are mounted as named volumes so both the API and Streamlit containers can read the same files. FFmpeg/ffprobe are installed in the base image, so video rendering works without additional setup.
+
+### Pull the Ollama model (first run only)
+
+The Ollama container ships without models. After `docker compose up` is running, execute:
+
+```bash
+docker compose exec ollama ollama pull llama3.1:8b
+```
+
+You can change the model name via the `OLLAMA_MODEL` environment variable (see `docker-compose.yml`).
+
+When you're done, stop everything with `docker compose down` (add `-v` if you also want to remove the named volumes).
